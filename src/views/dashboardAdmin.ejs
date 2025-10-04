@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <h3>Dashboard de Admin</h3>
+    <table class="striped">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Nombre</th>
+          <th>Roles</th>
+          <th>Creado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="usersList"></tbody>
+    </table>
+    <a href="/profile" class="btn">Mi perfil</a>
+    <button id="logout" class="btn red">Cerrar sesión</button>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    async function loadUsers() {
+      const token = sessionStorage.getItem('jwt');
+      if (!token) return window.location.href = '/signIn';
+      const res = await fetch('/api/users', { headers: { Authorization: 'Bearer ' + token } });
+      if (res.status === 401) { sessionStorage.removeItem('jwt'); return window.location.href = '/signIn'; }
+      if (res.status === 403) return window.location.href = '/403';
+      const users = await res.json();
+      const tbody = document.getElementById('usersList');
+      tbody.innerHTML = '';
+      users.forEach(u => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${u.email}</td>
+          <td>${u.name || ''} ${u.lastName || ''}</td>
+          <td>${u.roles.map(r=>r.name).join(', ')}</td>
+          <td>${new Date(u.createdAt).toLocaleString()}</td>
+          <td><button class="btn" onclick="viewUser('${u._id}')">Ver</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    function viewUser(id) { window.location.href = '/profile?id=' + id; }
+    document.getElementById('logout').addEventListener('click', () => { sessionStorage.removeItem('jwt'); window.location.href = '/signIn'; });
+    loadUsers();
+  </script>
+</body>
+</html>
