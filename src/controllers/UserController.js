@@ -16,5 +16,14 @@ class UserController {
             next(err);
         }
     }
+    async updateMe(req, res, next) {
+        try {
+            const payload = req.body;
+            const user = await userService.updateProfile(req.userId, payload);
+            res.status(200).json(user);
+        } catch (err) {
+            next(err);
+        }
+    }
 }
 export default new UserController();
