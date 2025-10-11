@@ -4,7 +4,7 @@ import Role from '../models/Role.js';
 
 dotenv.config();
 
-const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/test';
+const uri = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://localhost:27017/test';
 
 async function main() {
   try {

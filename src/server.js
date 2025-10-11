@@ -39,12 +39,21 @@ app.use((err, req, res, next) => {
     res.status(err.status || 500).json({ message: err.message || 'Error interno del servidor' });
 });
 const PORT = process.env.PORT || 3000;
-mongoose.connect(process.env.MONGODB_URI, { autoIndex: true })
+const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+mongoose.connect(mongoUri, { autoIndex: true })
     .then(async () => {
         console.log('Mongo connected');
         await seedRoles();
         await seedUsers();
-        app.listen(PORT, () => console.log(`Servidor corriendo en el puerto ${PORT}`));
+        const server = app.listen(PORT, () => console.log(`Servidor corriendo en el puerto ${PORT}`));
+        server.on('error', (err) => {
+            if (err && err.code === 'EADDRINUSE') {
+                console.error(`Puerto ${PORT} en uso. Finaliza el proceso que lo ocupa o cambia PORT en .env`);
+                process.exit(1);
+            }
+            console.error('Server error:', err);
+            process.exit(1);
+        });
     })
     .catch(err => {
         console.error('Error al conectar con Mongo:', err);
